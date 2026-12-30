@@ -1,0 +1,755 @@
+little-tidy/
+│
+└── index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Tidy | A Cozy Organizing Game</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #fff8f0;
+  color: #65554d;
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+}
+
+header {
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fffdf9;
+  border-bottom: 2px solid #f5e8dd;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 900;
+  color: #d58f9e;
+}
+
+.logo span {
+  color: #a5b99b;
+}
+
+.coins {
+  background: #fff0c9;
+  padding: 10px 18px;
+  border-radius: 30px;
+  font-weight: 800;
+  color: #b18a40;
+}
+
+main {
+  max-width: 1050px;
+  padding: 35px 20px 70px;
+  margin: auto;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.tag {
+  color: #d58f9e;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font-size: clamp(35px, 6vw, 55px);
+  color: #80675e;
+  font-weight: 900;
+}
+
+.intro p {
+  margin-top: 10px;
+  color: #a38e83;
+}
+
+.levels {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.level-btn {
+  padding: 12px 20px;
+  border-radius: 25px;
+  background: white;
+  color: #967c70;
+  border: 2px solid #f0e2d9;
+  font-weight: 800;
+  transition: .2s;
+}
+
+.level-btn.active {
+  background: #d58f9e;
+  color: white;
+  border-color: #d58f9e;
+}
+
+.level-btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.game-card {
+  background: white;
+  border-radius: 28px;
+  padding: 25px;
+  box-shadow: 0 12px 35px rgba(126, 94, 75, .08);
+  border: 2px solid #f6eae2;
+}
+
+.game-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.game-top h2 {
+  color: #80675e;
+  font-size: 23px;
+}
+
+.progress-area {
+  margin-bottom: 20px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 800;
+  color: #a38e83;
+  margin-bottom: 8px;
+}
+
+.progress {
+  height: 12px;
+  background: #f5e9e1;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #dca0ac, #a9c7a0);
+  border-radius: 20px;
+  transition: width .4s;
+}
+
+.room {
+  position: relative;
+  min-height: 390px;
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 22px;
+  background: #f8e8df;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.room.kitchen {
+  background: #e7f0e4;
+}
+
+.room.wardrobe {
+  background: #f0e7f7;
+}
+
+.room-label {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: rgba(100, 75, 70, .6);
+}
+
+.room-decor {
+  position: absolute;
+  right: 22px;
+  top: 18px;
+  font-size: 60px;
+  opacity: .3;
+}
+
+.objects {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+  padding: 30px 5px;
+}
+
+.object {
+  width: 105px;
+  min-height: 112px;
+  background: rgba(255,255,255,.85);
+  border: 2px solid white;
+  border-radius: 17px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 5px 12px rgba(100,70,60,.08);
+  transition: .25s;
+  animation: appear .3s ease;
+}
+
+.object:hover {
+  transform: translateY(-5px) rotate(-2deg);
+}
+
+.object .emoji {
+  font-size: 38px;
+}
+
+.object span:last-child {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.object.done {
+  opacity: .4;
+  transform: scale(.85);
+  pointer-events: none;
+  border-color: #9cbd91;
+}
+
+.object.done::after {
+  content: "✓";
+  position: absolute;
+  margin-top: -80px;
+  margin-left: 75px;
+  background: #9cbd91;
+  color: white;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+}
+
+.shelf {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 15px;
+  background: rgba(255,255,255,.6);
+  border-radius: 15px;
+  position: relative;
+  z-index: 1;
+}
+
+.shelf span {
+  font-size: 12px;
+  color: #967c70;
+  font-weight: 800;
+}
+
+.instruction {
+  text-align: center;
+  padding: 22px 10px 5px;
+  color: #a38e83;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.action-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.action {
+  padding: 13px 25px;
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: 900;
+  transition: .2s;
+}
+
+.action:hover {
+  transform: translateY(-3px);
+}
+
+.reset {
+  background: #f5e8e1;
+  color: #a77e75;
+}
+
+.hint {
+  background: #fff0c9;
+  color: #a48343;
+}
+
+.next {
+  background: #d58f9e;
+  color: white;
+}
+
+.next:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.completion {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(75,55,50,.5);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.completion.show {
+  display: flex;
+}
+
+.modal {
+  background: #fffaf5;
+  border-radius: 30px;
+  padding: 40px 30px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  animation: appear .4s ease;
+}
+
+.modal .big {
+  font-size: 75px;
+}
+
+.modal h2 {
+  color: #d58f9e;
+  font-size: 32px;
+  margin: 12px 0;
+}
+
+.modal p {
+  color: #967c70;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.stars {
+  font-size: 38px;
+  margin-bottom: 20px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #b49d90;
+  font-size: 12px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media(max-width: 600px) {
+  header {
+    padding: 18px 5%;
+  }
+
+  .logo {
+    font-size: 19px;
+  }
+
+  .game-card {
+    padding: 13px;
+  }
+
+  .room {
+    min-height: 420px;
+    padding: 15px;
+  }
+
+  .object {
+    width: 85px;
+    min-height: 100px;
+  }
+
+  .object .emoji {
+    font-size: 32px;
+  }
+
+  .game-top h2 {
+    font-size: 19px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">♡ LITTLE <span>TIDY</span></div>
+  <div class="coins">⭐ <span id="coins">0</span></div>
+</header>
+
+<main>
+
+  <section class="intro">
+    <div class="tag">SLOW DOWN · CLEAN UP · RELAX</div>
+    <h1>A Little Tidy Day</h1>
+    <p>A cozy little game to make everything feel just right.</p>
+  </section>
+
+  <div class="levels">
+    <button class="level-btn active" onclick="loadLevel(0)">🛏️ Bedroom</button>
+    <button class="level-btn" id="level1" onclick="loadLevel(1)" disabled>🍳 Kitchen</button>
+    <button class="level-btn" id="level2" onclick="loadLevel(2)" disabled>👗 Wardrobe</button>
+  </div>
+
+  <section class="game-card">
+
+    <div class="game-top">
+      <h2 id="level-title">Bedroom Reset</h2>
+      <span id="level-count">Level 1 / 3</span>
+    </div>
+
+    <div class="progress-area">
+      <div class="progress-info">
+        <span>YOUR PROGRESS</span>
+        <span id="progress-text">0 / 6 tidy</span>
+      </div>
+      <div class="progress">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="room" id="room">
+      <div class="room-label" id="room-label">MESSY BEDROOM</div>
+      <div class="room-decor" id="room-decor">☀️</div>
+
+      <div class="objects" id="objects"></div>
+
+      <div class="shelf">
+        <span>✨ YOUR TIDY SPACE ✨</span>
+      </div>
+    </div>
+
+    <div class="instruction" id="instruction">
+      Tap each item to put it in its proper place!
+    </div>
+
+    <div class="action-row">
+      <button class="action hint" onclick="showHint()">💡 HINT</button>
+      <button class="action reset" onclick="resetLevel()">↻ RESET</button>
+      <button class="action next" id="next-btn" onclick="nextLevel()" disabled>NEXT LEVEL →</button>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  ♡ LITTLE TIDY · A COZY ORGANIZING GAME ♡
+  <br><br>
+  Take your time. There's no rush.
+</footer>
+
+<!-- COMPLETION WINDOW -->
+
+<div class="completion" id="completion">
+  <div class="modal">
+    <div class="big">🧸</div>
+    <h2>So Lovely!</h2>
+    <p id="completion-text">You made everything neat and tidy!</p>
+    <div class="stars">⭐⭐⭐</div>
+    <button class="action next" onclick="closeCompletion()">KEEP PLAYING →</button>
+  </div>
+</div>
+
+<script>
+
+const levels = [
+  {
+    title: "Bedroom Reset",
+    label: "MESSY BEDROOM",
+    decor: "☀️",
+    theme: "",
+    items: [
+      ["🧸", "Teddy Bear", "Put your teddy on the bed!"],
+      ["📚", "Books", "Books belong on the shelf!"],
+      ["🧦", "Socks", "Put your socks in the laundry basket!"],
+      ["🪴", "Plant", "Give the plant a home by the window!"],
+      ["💡", "Lamp", "Put the lamp on the bedside table!"],
+      ["👟", "Shoes", "Put your shoes in the shoe rack!"]
+    ]
+  },
+  {
+    title: "Kitchen Cleanup",
+    label: "MESSY KITCHEN",
+    decor: "🍋",
+    theme: "kitchen",
+    items: [
+      ["🍎", "Apple", "Put the apple in the fruit bowl!"],
+      ["🍽️", "Plate", "Put the plate in the cupboard!"],
+      ["🥄", "Spoon", "Put the spoon in the drawer!"],
+      ["🧽", "Sponge", "Put the sponge beside the sink!"],
+      ["🥛", "Milk", "Put the milk in the fridge!"],
+      ["🫖", "Kettle", "Put the kettle on the counter!"]
+    ]
+  },
+  {
+    title: "Wardrobe Organization",
+    label: "MESSY WARDROBE",
+    decor: "🌸",
+    theme: "wardrobe",
+    items: [
+      ["👕", "T-Shirt", "Hang your T-shirt in the wardrobe!"],
+      ["👖", "Jeans", "Fold your jeans neatly!"],
+      ["👗", "Dress", "Hang your dress up!"],
+      ["🧢", "Cap", "Put your cap on the shelf!"],
+      ["👜", "Handbag", "Put your handbag in its place!"],
+      ["🧣", "Scarf", "Fold your scarf neatly!"]
+    ]
+  }
+];
+
+let currentLevel = 0;
+let completed = [false, false, false];
+let found = [];
+let coins = 0;
+let hintIndex = 0;
+
+const objects = document.getElementById("objects");
+
+function loadLevel(index) {
+
+  if (index > 0 && !completed[index - 1]) return;
+
+  currentLevel = index;
+  found = [];
+  hintIndex = 0;
+
+  const level = levels[index];
+
+  document.getElementById("level-title").textContent = level.title;
+  document.getElementById("level-count").textContent =
+    "Level " + (index + 1) + " / 3";
+
+  document.getElementById("room-label").textContent = level.label;
+  document.getElementById("room-decor").textContent = level.decor;
+
+  const room = document.getElementById("room");
+  room.className = "room " + level.theme;
+
+  document.getElementById("instruction").textContent =
+    "Tap each item to put it in its proper place!";
+
+  document.getElementById("completion").classList.remove("show");
+
+  document.getElementById("next-btn").disabled = true;
+
+  document.querySelectorAll(".level-btn").forEach((btn, i) => {
+    btn.classList.toggle("active", i === index);
+  });
+
+  renderObjects();
+  updateProgress();
+}
+
+function renderObjects() {
+
+  objects.innerHTML = "";
+
+  const level = levels[currentLevel];
+
+  level.items.forEach((item, index) => {
+
+    if (found.includes(index)) return;
+
+    const button = document.createElement("button");
+
+    button.className = "object";
+    button.innerHTML =
+      '<span class="emoji">' + item[0] + '</span>' +
+      '<span>' + item[1] + '</span>';
+
+    button.onclick = () => tidyItem(index);
+
+    objects.appendChild(button);
+
+  });
+
+}
+
+function tidyItem(index) {
+
+  if (found.includes(index)) return;
+
+  found.push(index);
+  coins += 10;
+
+  document.getElementById("coins").textContent = coins;
+
+  const item = levels[currentLevel].items[index];
+
+  document.getElementById("instruction").textContent =
+    "✨ " + item[2];
+
+  renderObjects();
+  updateProgress();
+
+  if (found.length === levels[currentLevel].items.length) {
+    finishLevel();
+  }
+
+}
+
+function updateProgress() {
+
+  const total = levels[currentLevel].items.length;
+  const amount = found.length;
+  const percent = (amount / total) * 100;
+
+  document.getElementById("progress-fill").style.width =
+    percent + "%";
+
+  document.getElementById("progress-text").textContent =
+    amount + " / " + total + " tidy";
+
+}
+
+function finishLevel() {
+
+  completed[currentLevel] = true;
+
+  document.getElementById("instruction").textContent =
+    "🌸 Everything is in its place! Beautiful work!";
+
+  document.getElementById("next-btn").disabled = false;
+
+  if (currentLevel < 2) {
+    document.getElementById("level" + (currentLevel + 1))
+      .disabled = false;
+  }
+
+  document.getElementById("completion-text").textContent =
+    "You finished " + levels[currentLevel].title +
+    "! Your space looks absolutely lovely. You earned 60 stars!";
+
+  document.getElementById("completion").classList.add("show");
+
+}
+
+function showHint() {
+
+  const remaining = levels[currentLevel].items
+    .map((item, index) => index)
+    .filter(index => !found.includes(index));
+
+  if (remaining.length === 0) return;
+
+  const index = remaining[0];
+  const item = levels[currentLevel].items[index];
+
+  document.getElementById("instruction").textContent =
+    "💡 Try tidying: " + item[1] + "! " + item[2];
+
+}
+
+function resetLevel() {
+
+  if (completed[currentLevel]) {
+    completed[currentLevel] = false;
+  }
+
+  found = [];
+  hintIndex = 0;
+
+  renderObjects();
+  updateProgress();
+
+  document.getElementById("next-btn").disabled = true;
+
+  document.getElementById("instruction").textContent =
+    "A fresh start! Tap each item to tidy it.";
+
+  document.getElementById("completion").classList.remove("show");
+
+  if (currentLevel < 2) {
+    document.getElementById("level" + (currentLevel + 1))
+      .disabled = !completed[currentLevel];
+  }
+
+}
+
+function nextLevel() {
+
+  if (currentLevel < 2) {
+    loadLevel(currentLevel + 1);
+  } else {
+    document.getElementById("completion-text").textContent =
+      "You completed all three rooms! You are a Tidy Master!";
+    document.getElementById("completion").classList.add("show");
+  }
+
+}
+
+function closeCompletion() {
+
+  document.getElementById("completion").classList.remove("show");
+
+  if (completed[currentLevel] && currentLevel < 2) {
+    loadLevel(currentLevel + 1);
+  }
+
+}
+
+// START GAME
+
+loadLevel(0);
+
+</script>
+
+</body>
+</html>
